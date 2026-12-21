@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101514">
+  <meta name="description" content="LaunchBill lets you simulate launch traffic and see the assumptions behind every modeled cost.">
+  <title>LaunchBill — See the cost of a launch before it lands.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/landing.css">
+  <script type="module" src="/landing.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="wordmark" href="/" aria-label="LaunchBill home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>LaunchBill</span></a>
+      <nav id="primary-nav" aria-label="Main navigation"><a href="#live-model">Simulator</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a></nav>
+      <div class="nav-actions"><a href="/studio" class="nav-cta">Open studio</a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-meta"><span><i aria-hidden="true"></i> LAUNCH COST SIMULATOR</span></div>
+      <div class="hero-heading">
+        <h1 id="hero-title" aria-label="See the bill before the spike."><span class="hero-title-line">See the bill</span><span class="hero-title-line">before the <span class="hero-word-stage" aria-hidden="true"><span class="hero-word is-active">spike.</span><span class="hero-word">launch.</span><span class="hero-word">rush.</span></span></span></h1>
+        <div class="hero-aside"><a href="/studio" class="hero-primary">Run your scenario</a></div>
+      </div>
+      <div class="hero-film" aria-label="Recorded walkthrough of the LaunchBill studio">
+        <video id="heroVideo" src="/media/launchbill-hero.mp4?v=4" autoplay muted loop playsinline preload="auto" poster="/media/launchbill-hero-poster.jpg?v=4" aria-label="A recorded walkthrough of the working LaunchBill studio: the visitor input changes, the cost estimate updates, the request path plays, and a bill line opens to show its assumptions."></video>
+        <button id="filmStart" class="film-start" type="button" hidden aria-label="Play hero video"><span aria-hidden="true">▶</span> Play walkthrough</button>
+      </div>
+      <div class="hero-film-caption"><div><span class="film-caption-index">RECORDED FROM THE STUDIO</span><span class="film-caption-text">The example uses an illustrative AI app and fictional rates.</span></div><button id="filmToggle" type="button" aria-label="Pause hero video">Pause film <span aria-hidden="true">Ⅱ</span></button></div>
+    </section>
+
+    <section id="why-model" class="pressure-section" aria-labelledby="pressure-title">
+      <div class="pressure-layout">
+        <div class="pressure-art" aria-hidden="true">
+          <svg class="pressure-source-defs" aria-hidden="true"><defs>
+            <symbol id="pressure-icon-visitor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M6.5 19c.6-3.7 2.5-5.3 5.5-5.3s4.9 1.6 5.5 5.3"/></symbol>
+            <symbol id="pressure-icon-browser" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M7 7h.1M10 7h.1"/></symbol>
+            <symbol id="pressure-icon-request" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
+          </defs></svg>
+          <div class="pressure-sources">
+            <span class="pressure-source-icon" style="--x:8%;--y:17%;--delay:.04s;--target:.75"><svg><use href="#pressure-icon-browser"/></svg></span>
+            <span class="pressure-source-icon" style="--x:22%;--y:20%;--delay:.13s;--target:.56"><svg><use href="#pressure-icon-visitor"/></svg></span>
+            <span class="pressure-source-icon" style="--x:13%;--y:29%;--delay:.22s;--target:.36"><svg><use href="#pressure-icon-request"/></svg></span>
+            <span class="pressure-source-icon" style="--x:27%;--y:33%;--delay:.31s;--target:.7"><svg><use href="#pressure-icon-browser"/></svg></span>
+            <span class="pressure-source-icon" style="--x:8%;--y:42%;--delay:.4s;--target:.65"><svg><use href="#pressure-icon-visitor"/></svg></span>
+            <span class="pressure-source-icon" style="--x:21%;--y:46%;--delay:.49s;--target:.38"><svg><use href="#pressure-icon-request"/></svg></span>
+            <span class="pressure-source-icon" style="--x:12%;--y:56%;--delay:.58s;--target:.76"><svg><use href="#pressure-icon-browser"/></svg></span>
+            <span class="pressure-source-icon" style="--x:27%;--y:61%;--delay:.67s;--target:.48"><svg><use href="#pressure-icon-visitor"/></svg></span>
+            <span class="pressure-source-icon" style="--x:9%;--y:70%;--delay:.76s;--target:.58"><svg><use href="#pressure-icon-request"/></svg></span>
+            <span class="pressure-source-icon" style="--x:23%;--y:75%;--delay:.85s;--target:.67"><svg><use href="#pressure-icon-browser"/></svg></span>
+            <span class="pressure-source-icon" style="--x:14%;--y:84%;--delay:.94s;--target:.34"><svg><use href="#pressure-icon-visitor"/></svg></span>
+          </div>
+          <svg class="pressure-svg" viewBox="0 0 620 520" preserveAspectRatio="none">
+            <path id="pressure-stream-1" class="pressure-stream" style="--stream:#477461;--delay:0ms" d="M 130 86 C 270 85 315 190 620 240" />
+            <path id="pressure-stream-2" class="pressure-stream" style="--stream:#8c514a;--delay:90ms" d="M 170 140 C 300 145 355 225 620 243" />
+            <path id="pressure-stream-3" class="pressure-stream" style="--stream:#658b68;--delay:180ms" d="M 95 195 C 260 195 355 237 620 246" />
+            <path id="pressure-stream-4" class="pressure-stream" style="--stream:#9a6b4c;--delay:270ms" d="M 180 235 C 320 230 390 246 620 249" />
+            <path id="pressure-stream-5" class="pressure-stream" style="--stream:#63836d;--delay:360ms" d="M 110 285 C 285 280 395 253 620 252" />
+            <path id="pressure-stream-6" class="pressure-stream" style="--stream:#965b52;--delay:450ms" d="M 165 340 C 305 345 350 281 620 255" />
+            <path id="pressure-stream-7" class="pressure-stream" style="--stream:#8b7d4e;--delay:540ms" d="M 100 390 C 270 405 335 297 620 258" />
+            <path id="pressure-stream-8" class="pressure-stream" style="--stream:#426a58;--delay:630ms" d="M 160 440 C 305 441 345 324 620 261" />
+            <circle class="pressure-stream-packet" data-route="pressure-stream-1" r="2.5" />
+            <circle class="pressure-stream-packet" data-route="pressure-stream-3" r="2.5" />
+            <circle class="pressure-stream-packet" data-route="pressure-stream-7" r="2.5" />
+          </svg>
+        </div>
+        <div class="pressure-copy">
+          <h2 id="pressure-title">One spike. Many meters.</h2>
+          <svg class="pressure-continuation" viewBox="0 0 700 520" preserveAspectRatio="none" aria-hidden="true">
+            <path class="pressure-thread" style="--stream:#477461;--delay:600ms" d="M 0 240 C 70 240 105 244 180 244 L 700 244" />
+            <path class="pressure-thread" style="--stream:#8c514a;--delay:690ms" d="M 0 243 C 70 243 105 248 180 247 L 700 247" />
+            <path class="pressure-thread" style="--stream:#658b68;--delay:780ms" d="M 0 246 C 70 246 105 252 180 250 L 700 250" />
+            <path class="pressure-thread" style="--stream:#9a6b4c;--delay:870ms" d="M 0 249 C 70 249 105 253 180 253 L 700 253" />
+            <path class="pressure-thread" style="--stream:#63836d;--delay:960ms" d="M 0 252 C 70 252 105 255 180 256 L 700 256" />
+            <path class="pressure-thread" style="--stream:#965b52;--delay:1050ms" d="M 0 255 C 70 255 105 258 180 259 L 700 259" />
+            <path class="pressure-thread" style="--stream:#8b7d4e;--delay:1140ms" d="M 0 258 C 70 258 105 260 180 262 L 700 262" />
+            <path class="pressure-thread" style="--stream:#426a58;--delay:1230ms" d="M 0 261 C 70 261 105 263 180 265 L 700 265" />
+          </svg>
+          <p>A rush of visitors becomes hosting requests, data transfer, cache misses, retries, and AI calls. Small assumptions multiply before the invoice arrives.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-model" class="model-section" aria-labelledby="model-title">
+      <div class="model-shell">
+        <div class="model-story">
+          <div class="model-story-top"><span class="model-story-index">LIVE EXAMPLE / 01</span><span class="model-story-meta">AI APP LAUNCH · FICTIONAL RATES</span></div>
+          <div class="model-story-content">
+            <h2 id="model-title">Watch one launch become a bill.</h2>
+          </div>
+        </div>
+        <div class="model-stage">
+          <div class="model-frame">
+            <div class="frame-top"><div class="frame-name">AI app launch <span>/</span> one hour</div><span class="frame-state">ILLUSTRATIVE SCENARIO</span></div>
+            <div class="model-body">
+              <div class="visual-panel"><div class="visual-top"><span class="label">CUMULATIVE MODELED SPEND</span><div class="visual-meta"><span class="visual-unit">USD <span>·</span> 60 MIN WINDOW</span><span class="playback-state"><i aria-hidden="true"></i><span id="playbackStateText">READY TO MODEL</span></span></div></div><div class="chart-wrap"><canvas id="spendCanvas" role="img" aria-label="Cumulative modeled cost over the one-hour launch window"></canvas><div class="chart-axis"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div></div><div class="chart-transport"><span class="transport-label">ILLUSTRATIVE RUN</span><div class="transport-track" aria-hidden="true"><i id="modelProgress"></i></div><strong id="modelClock">00:00</strong><button id="replayModel" type="button" aria-label="Replay one-hour model">Replay</button></div><div class="flow-strip" aria-label="Modeled request flow"><div><span class="flow-index">INPUT</span><span>VISITORS</span><strong id="flowVisitors">—</strong></div><div><span class="flow-index">USAGE</span><span>REQUESTS</span><strong id="flowRequests">—</strong></div><div><span class="flow-index">METER</span><span>AI CALLS</span><strong id="flowAi">—</strong></div></div></div>
+              <div class="bill-panel"><div class="bill-heading"><span class="label">SAMPLE ESTIMATE</span></div><div class="bill-total"><span>MODELED SUBTOTAL</span><strong id="totalCost">—</strong><p>USD <span>·</span> one illustrative billing period</p><span id="modelAnnouncement" class="sr-only" aria-live="polite"></span></div><div class="traffic-control"><div class="control-heading"><label for="visitorRange">Visitors in one hour</label><output id="visitorOutput" for="visitorRange">5,000</output></div><input id="visitorRange" type="range" min="100" max="10000" step="100" value="5000"><div class="range-ends"><span>100</span><span>10,000</span></div><div class="quick-choices" aria-label="Example traffic levels"><button type="button" data-visitors="1000" aria-pressed="false">1K</button><button type="button" data-visitors="2500" aria-pressed="false">2.5K</button><button type="button" data-visitors="5000" aria-pressed="true">5K</button><button type="button" data-visitors="10000" aria-pressed="false">10K</button></div></div><div class="bill-detail"><div><span>Actions per visitor</span><strong id="assumedActions">3</strong></div><div><span>Cache hit rate</span><strong id="assumedCache">25%</strong></div><div><span>AI retry rate</span><strong id="assumedRetry">5%</strong></div></div><p class="bill-disclaimer"><span class="asterisk">*</span> Uses fictional rates and a chosen traffic scenario. This is a modeled subtotal, with costs outside this example listed in the studio.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="explain-section" aria-labelledby="explain-title">
+      <div class="explain-intro">
+        <span class="section-index">HOW IT WORKS</span>
+        <h2 id="explain-title">See where the<br>number comes from.</h2>
+        <p>LaunchBill connects the traffic you choose to usage and an itemized estimate.</p>
+        <div class="story-counter" aria-hidden="true"><strong id="storyCurrent">01</strong><span>/ 03</span><i></i><small>FOLLOW THE COST</small></div>
+      </div>
+      <div class="explain-steps">
+        <article class="is-current" data-story-step="0">
+          <span class="step-id">01 / INPUT</span>
+          <div class="step-copy"><h3>Set traffic.</h3><p>Choose visitors, actions, payload sizes, cache hit rate, and retries. Every assumption stays visible.</p></div>
+          <div class="step-visual traffic-visual" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><i></i></div>
+        </article>
+        <article data-story-step="1">
+          <span class="step-id">02 / SIMULATE</span>
+          <div class="step-copy"><h3>Trace requests.</h3><p>See how requests flow through hosting, cache, and AI, including a sampled event timeline.</p></div>
+          <div class="step-visual route-visual" aria-hidden="true"><span class="route-track"></span><span class="route-packet"></span><i></i><i></i><i></i><i></i><div><span>VISITOR</span><span>HOST</span><span>CACHE</span><span>AI</span></div></div>
+        </article>
+        <article data-story-step="2">
+          <span class="step-id">03 / INSPECT</span>
+          <div class="step-copy"><h3>Examine charges.</h3><p>Each line shows usage, allowance, rate, and source. Costs the model cannot price stay explicit.</p></div>
+          <div class="step-visual ledger-visual" aria-hidden="true"><div><span>HOSTING</span><i></i></div><div><span>TRANSFER</span><i></i></div><div><span>AI</span><i></i></div><strong>ITEMIZED ESTIMATE <b>↗</b></strong></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <div class="faq-shell">
+        <div class="faq-heading">
+          <span class="faq-kicker">QUESTIONS &amp; ANSWERS</span>
+          <h2 id="faq-title">The estimate,<br>explained.</h2>
+          <p>What goes into a scenario, where the rates come from, and what LaunchBill cannot predict.</p>
+        </div>
+        <div class="faq-grid">
+          <details name="launchbill-faq" open><summary>Will this predict my real bill?</summary><p>No. You choose the traffic and system behavior; LaunchBill calculates a scenario estimate from those inputs. It cannot know future demand or guarantee a provider invoice.</p></details>
+          <details name="launchbill-faq"><summary>Are these real provider prices?</summary><p>The bundled rates are fictional examples. They are shown beside the charges so the math is clear, but they are not current Vercel or AI provider prices.</p></details>
+          <details name="launchbill-faq"><summary>What does the example include?</summary><p>It models hosting requests, data transfer, active CPU time, separately assumed memory time, and metered AI operations for an illustrative AI app.</p></details>
+          <details name="launchbill-faq"><summary>What is left out?</summary><p>Database, storage, taxes, discounts, plan fees, and other unmodeled products. The studio lists these as coverage gaps instead of treating them as free.</p></details>
+          <details name="launchbill-faq"><summary>Can I change how traffic behaves?</summary><p>Yes. Set visitors, actions per visitor, duration, cache hit rate, retries, payload sizes, CPU time, and memory time in the studio.</p></details>
+          <details name="launchbill-faq"><summary>What if a post suddenly goes viral?</summary><p>Try a higher visitor count and compare it with a pinned baseline. You will see how modeled usage and spend change; LaunchBill does not predict audience size.</p></details>
+          <details name="launchbill-faq"><summary>Can I inspect a charge?</summary><p>Open any bill line in the studio to see its usage quantity, allowance, rate, source, and contributing inputs.</p></details>
+          <details name="launchbill-faq"><summary>Can I save a scenario?</summary><p>Use Export run in the studio to download the inputs and result, including the assumptions behind the estimate.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title"><h2 id="closing-title">Run the numbers<br>for your launch.</h2><div class="closing-bottom"><p>Change the assumptions, inspect the calculation, and export the result.</p><a href="/studio" class="closing-cta">Open the studio</a></div></section>
+  </main>
+  <footer id="site-footer" class="site-footer" aria-label="LaunchBill footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <span class="footer-intro">THE LAUNCH, IN NUMBERS</span>
+        <nav class="footer-nav" aria-label="Footer navigation"><a href="#live-model">Simulator</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a><a href="/studio">Studio</a></nav>
+        <a class="footer-back" href="#">Back to top</a>
+      </div>
+      <div class="footer-visual" aria-hidden="true">
+        <div class="footer-field footer-field-traffic"><canvas id="footerTraffic"></canvas></div>
+        <div class="footer-field footer-field-cost"><canvas id="footerCost"></canvas></div>
+        <span class="footer-visual-label footer-visual-label-left">TRAFFIC / ARRIVAL</span>
+        <span class="footer-visual-label footer-visual-label-right">SPEND / ACCUMULATION</span>
+      </div>
+      <strong class="footer-wordmark" aria-label="LaunchBill">LAUNCHBILL.</strong>
+      <div class="footer-bottom"><span>Scenario estimates. Explicit assumptions.</span><span>© LaunchBill</span></div>
+    </div>
+  </footer>
+</body>
+</html>

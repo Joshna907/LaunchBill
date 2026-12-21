@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2ef">
+  <meta name="description" content="Model launch traffic, watch it move through your stack, and see exactly which assumptions create the bill.">
+  <title>LaunchBill — Scenario studio</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/studio-theme.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icon-defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.4 6M4 17v-6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Zm7 13 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-name">launchbill<span class="brand-dot">.</span></div>
+      <span class="brand-divider"></span>
+      <span class="brand-subtitle">The cost simulation studio</span>
+    </div>
+    <div class="top-actions">
+      <a class="studio-home" href="/">Home</a>
+      <span class="live-pill"><span></span> ILLUSTRATIVE MODEL</span>
+      <button type="button" class="top-link" id="exportBtn"><svg><use href="#i-download"></use></svg> Export run</button>
+      <button type="button" class="top-link top-link-dark" id="resetBtn"><svg><use href="#i-reset"></use></svg> Reset</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="control-panel" aria-label="Scenario assumptions">
+      <div class="panel-head">
+        <div class="eyebrow">SCENARIO / 001</div>
+        <h1>AI app launch</h1>
+        <p>One hour of visitor traffic through hosting, cache, and AI.</p>
+      </div>
+      <div class="panel-scroll">
+        <div class="section-heading"><span>Traffic model</span><span class="section-rule"></span></div>
+        <div class="field-grid">
+          <label class="field field-wide" for="visitors"><span>Visitors</span><span class="field-value" id="visitorsValue"></span><input id="visitors" type="range" min="100" max="25000" step="100" value="1000"><small>During the launch window</small></label>
+          <label class="field" for="actions"><span>Actions / visitor</span><input id="actions" type="number" min="0" max="100" step="1" value="3"><small>Requests per person</small></label>
+          <label class="field" for="duration"><span>Window</span><select id="duration"><option value="900">15 minutes</option><option value="3600" selected>1 hour</option><option value="21600">6 hours</option><option value="86400">1 day</option></select><small>Not a monthly forecast</small></label>
+        </div>
+
+        <div class="section-heading"><span>System behavior</span><span class="section-rule"></span></div>
+        <div class="field-grid">
+          <label class="field field-wide" for="cache"><span>Cache hit rate</span><span class="field-value" id="cacheValue"></span><input id="cache" type="range" min="0" max="100" step="1" value="25"><small>Hits avoid the AI service</small></label>
+          <label class="field field-wide" for="retry"><span>AI retry rate</span><span class="field-value" id="retryValue"></span><input id="retry" type="range" min="0" max="100" step="1" value="5"><small>Each retry is one additional paid operation</small></label>
+        </div>
+
+        <details class="advanced" id="advancedFields">
+          <summary>Advanced assumptions <svg><use href="#i-chevron"></use></svg></summary>
+          <div class="advanced-body">
+            <label class="field" for="responseKb"><span>Response size <b>KB / action</b></span><input id="responseKb" type="number" min="0" max="10000" step="1" value="50"></label>
+            <label class="field" for="uploadKb"><span>Upload size <b>KB / action</b></span><input id="uploadKb" type="number" min="0" max="10000" step="1" value="1"></label>
+            <label class="field" for="cpuMs"><span>Active CPU <b>ms / action</b></span><input id="cpuMs" type="number" min="0" max="60000" step="1" value="20"></label>
+            <label class="field" for="memoryGb"><span>Memory time <b>GB-seconds</b></span><input id="memoryGb" type="number" min="0" max="10000000" step="1" value="300"></label>
+            <p class="advanced-note">Memory time is entered separately. Waiting on AI does not become CPU time.</p>
+          </div>
+        </details>
+      </div>
+      <div class="control-footer">
+        <div class="estimate-hint"><span class="hint-icon">i</span><span>Assumptions, not predictions. Every rate in this demo is fictional.</span></div>
+        <button type="button" class="primary-button" id="runBtn"><svg><use href="#i-spark"></use></svg> Simulate this launch</button>
+        <div class="status-line" id="status" role="status" aria-live="polite">Ready to simulate</div>
+      </div>
+    </aside>
+
+    <section class="workspace" aria-label="Visual simulation">
+      <div class="workspace-top">
+        <div><div class="eyebrow canvas-eyebrow">SIMULATION / REQUEST PATH</div><h2>Traffic through the stack</h2></div>
+        <div class="canvas-tools"><span class="canvas-note">Drag cards to arrange</span><button type="button" class="canvas-tool" id="centerBtn">Center view</button></div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas-grid"></div>
+        <div class="canvas-vignette"></div>
+        <div class="canvas-caption"><span class="caption-line"></span> LIVE WORKLOAD MAP <span id="canvasTime">00:00 / 60:00</span></div>
+        <svg class="connections" id="connections" aria-hidden="true"><defs><filter id="glow"><feGaussianBlur stdDeviation="4"/></filter></defs><g id="connectionPaths"></g><g id="particles"></g></svg>
+        <div class="node node-visitors" data-node="visitors" tabindex="0" role="button" aria-label="Visitors node. Drag to move.">
+          <div class="node-top"><div class="node-icon icon-visitors">◎</div><span class="node-type">SOURCE</span></div><div class="node-name">Visitors</div><div class="node-detail">Your launch audience</div><div class="node-foot"><strong id="nodeVisitors">—</strong><span>people</span></div>
+        </div>
+        <div class="node node-hosting" data-node="hosting" tabindex="0" role="button" aria-label="Hosting node. Drag to move.">
+          <div class="node-top"><div class="node-icon icon-hosting">▣</div><span class="node-type">COMPUTE</span></div><div class="node-name">App hosting</div><div class="node-detail">Requests · transfer · CPU</div><div class="node-foot"><strong id="nodeHosting">—</strong><span>requests</span></div>
+        </div>
+        <div class="node node-cache" data-node="cache" tabindex="0" role="button" aria-label="Cache node. Drag to move.">
+          <div class="node-top"><div class="node-icon icon-cache">◈</div><span class="node-type">DECISION</span></div><div class="node-name">Cache</div><div class="node-detail">A cheaper path back</div><div class="node-foot"><strong id="nodeCache">—</strong><span>hits</span></div>
+        </div>
+        <div class="node node-ai" data-node="ai" tabindex="0" role="button" aria-label="AI service node. Drag to move.">
+          <div class="node-top"><div class="node-icon icon-ai">✳</div><span class="node-type">METERED API</span></div><div class="node-name">AI service</div><div class="node-detail">Misses + retry attempts</div><div class="node-foot"><strong id="nodeAi">—</strong><span>operations</span></div>
+        </div>
+        <div class="canvas-legend"><span><i class="legend-dot legend-purple"></i> Request</span><span><i class="legend-dot legend-mint"></i> Cache hit</span><span><i class="legend-dot legend-orange"></i> AI call</span></div>
+      </div>
+      <div class="playback">
+        <div class="playback-controls"><button type="button" id="playBtn" class="play-button" aria-label="Play simulation"><svg><use href="#i-play"></use></svg></button><button type="button" id="restartBtn" class="icon-button" aria-label="Restart simulation"><svg><use href="#i-reset"></use></svg></button><span class="playback-label" id="playbackLabel">PAUSED</span></div>
+        <div class="scrub-wrap"><input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Simulation time"><div class="scrub-labels"><span>START</span><span id="durationLabel">1 HOUR</span></div></div>
+        <div class="speed-wrap"><span>SPEED</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+      </div>
+      <div class="chart-panel"><div class="chart-title"><div><span class="eyebrow">OVER TIME</span><h3>How the bill grows</h3></div><div class="chart-value" id="chartCurrent">$0.00</div></div><svg id="costChart" viewBox="0 0 800 105" preserveAspectRatio="none" role="img" aria-label="Cumulative modeled cost over time"><path id="chartFill"></path><path id="chartLine"></path><line id="chartCursor" x1="0" x2="0" y1="0" y2="100"></line></svg><div class="chart-foot"><span>LAUNCH START</span><span id="chartEnd">AFTER 1 HOUR</span></div></div>
+    </section>
+
+    <aside class="bill-panel" aria-label="Estimated cost breakdown">
+      <div class="bill-top"><span class="eyebrow">THE ESTIMATE</span><span class="bill-status"><i></i> MODEL RUN</span></div>
+      <div class="bill-summary"><div class="bill-overline">Modeled subtotal <button type="button" class="help-button" id="coverageBtn" aria-label="Show coverage details">?</button></div><div class="bill-amount" id="totalAmount">$—</div><p id="totalSubtext">Simulate to see a cost breakdown.</p></div>
+      <div class="summary-stats"><div><span>AI operations</span><strong id="statAi">—</strong></div><div><span>Cache hits</span><strong id="statCache">—</strong></div><div><span>Window</span><strong id="statWindow">1 hour</strong></div></div>
+      <div class="bill-list-head"><span>Cost breakdown</span><span>USD</span></div>
+      <div class="bill-lines" id="billLines"><div class="empty-state">Your cost lines will appear here after the first run.</div></div>
+      <div class="bill-bottom"><div class="coverage-row"><span class="coverage-icon">!</span><div><strong>What this number covers</strong><p id="coverageText">This model excludes database, storage, taxes, discounts, and other products.</p></div></div><button type="button" id="pinBtn" class="secondary-button">Pin as baseline</button><div id="comparison" class="comparison" hidden></div></div>
+    </aside>
+  </main>
+  <dialog id="coverageDialog" class="coverage-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close" value="cancel">×</button><span class="eyebrow">READ THIS FIRST</span><h2>An estimate with receipts.</h2><p>LaunchBill models the workload you enter. It does not know how many people will visit, or promise an exact future invoice.</p><p>The included rates are fictional demonstration values. Each charge expands to show its quantity, allowance, rate, source, and contributing inputs.</p><p>Unknown categories remain excluded. The headline is a <strong>modeled subtotal</strong>, not a complete provider bill.</p><button class="primary-button" value="close">Got it</button></form></dialog>
+</body>
+</html>
